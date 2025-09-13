@@ -32,10 +32,6 @@ A comprehensive multi-tenant management system built with Express.js, MongoDB At
 
 ### User Management
 - `POST /api/tenant/:tenantId/user` - Create new user
-- `GET /api/tenant/:tenantId/users` - Get all users (with pagination)
-- `GET /api/tenant/:tenantId/user/:userId` - Get specific user
-- `PUT /api/tenant/:tenantId/user/:userId` - Update user
-- `DELETE /api/tenant/:tenantId/user/:userId` - Delete user
 
 ### Project Management
 - `POST /api/tenant/:tenantId/projects` - Create new project
@@ -154,7 +150,6 @@ A comprehensive multi-tenant management system built with Express.js, MongoDB At
 
 5. **Access the application**
    - API: http://localhost:3000
-   - API Documentation: http://localhost:3000/api
    - Health Check: http://localhost:3000/health
 
 ### Docker Setup
@@ -414,7 +409,6 @@ This project is licensed under the MIT License.
 ## 📞 Support
 
 For support and questions:
-- Check the API documentation at `/api` endpoint
 - Review this README
 - Check Docker logs for debugging
 - Monitor application health at `/health` endpoint 
