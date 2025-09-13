@@ -1,0 +1,87 @@
+version: '3.8'
+
+services:
+  # Application service
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - MONGODB_URI=mongodb://mongo:27017/tenant_management # need to change this to production mongodb uri
+      - JWT_SECRET=your_super_secret_jwt_key_change_this_in_production # need to change this to production jwt secret
+      - JWT_EXPIRES_IN=24h
+      - REDIS_URL=redis://redis:6379 # need to change this to production redis url
+      - RATE_LIMIT_WINDOW_MS=900000
+      - RATE_LIMIT_MAX_REQUESTS=100
+    depends_on:
+      - mongo
+      - redis
+    restart: unless-stopped
+    networks:
+      - tenant-network
+    volumes:
+      - ./logs:/app/logs
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # MongoDB service
+  mongo:
+    image: mongo:6.0
+    ports:
+      - "27017:27017"
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=admin # need to change this to production mongodb username
+      - MONGO_INITDB_ROOT_PASSWORD=password123 # need to change this to production mongodb password
+      - MONGO_INITDB_DATABASE=tenant_management
+    volumes:
+      - mongo_data:/data/db
+      - ./mongo-init.js:/docker-entrypoint-initdb.d/mongo-init.js:ro
+    restart: unless-stopped
+    networks:
+      - tenant-network
+    command: mongod --auth
+
+  # Redis service for caching
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+    networks:
+      - tenant-network
+    command: redis-server --appendonly yes --requirepass redis_password_change_this
+
+  # MongoDB Express for database management (dev only)
+  mongo-express:
+    image: mongo-express:latest
+    ports:
+      - "8081:8081"
+    environment:
+      - ME_CONFIG_MONGODB_ADMINUSERNAME=admin
+      - ME_CONFIG_MONGODB_ADMINPASSWORD=password123
+      - ME_CONFIG_MONGODB_SERVER=mongo
+      - ME_CONFIG_BASICAUTH_USERNAME=admin
+      - ME_CONFIG_BASICAUTH_PASSWORD=admin123
+    depends_on:
+      - mongo
+    restart: unless-stopped
+    networks:
+      - tenant-network
+    profiles:
+      - dev
+
+volumes:
+  mongo_data:
+    driver: local
+  redis_data:
+    driver: local
+
+networks:
+  tenant-network:
+    driver: bridge 
